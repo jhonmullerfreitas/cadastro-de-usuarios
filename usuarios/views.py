@@ -7,18 +7,16 @@ from django.forms.models import model_to_dict
 class UsuarioView(APIView):
     def post(self, request):
 
-        usuario_data = request.data
+        try:
+            usuario = Usuario.objects.create(
+                **request.data,
+                criado_em = datetime.now(),
+                atualizado_em = datetime.now()
+            )
 
-        usuario = Usuario.objects.create(
-            nome = usuario_data['nome'],
-            cpf = usuario_data['cpf'],
-            email = usuario_data['email'],
-            nascimento = usuario_data['nascimento'],
-            criado_em = datetime.now(),
-            atualizado_em = datetime.now()
-        )
-
-        return Response(model_to_dict(usuario), 201)
+            return Response(model_to_dict(usuario), 201)
+        except:
+            return Response({'msg': 'A requisição falhou'}, 401)
 
     def get(self, request, email=None):
 
@@ -39,11 +37,22 @@ class UsuarioView(APIView):
 
     
 
-    def delete(self, request, email=None):
+    def delete(self, request, email=None, id=None):
         try:
-            usuario = Usuario.objects.get(email=email)
-            usuario.delete()
+            print(email, id)
+            if id is not None:
+                usuario = Usuario.objects.filter(id=id).first()
+                usuario.delete()
+                
+                return Response({'msg':'Usuário deletado com sucesso!'}, 204)
+            elif email is not None:
+                print("busca por id")
+                usuario = Usuario.objects.filter(email=email).first()
+                usuario.delete()
 
-            return Response({'msg':'Usuário deletado com sucesso!'}, 204)
+                return Response({'msg':'Usuário deletado com sucesso!'}, 204)
+            else:
+                return Response({'msg':'Erro!'}, 400)
+            
         except:
             return Response({'msg':'Usuário não encontrado'}, 404)

@@ -3,5 +3,6 @@ from .views import UsuarioView
 
 urlpatterns = [
     path('usuarios/', UsuarioView.as_view()),
-    path('usuarios/<str:email>/', UsuarioView.as_view(), name='usuario-email')
+    path('usuarios/<int:id>/', UsuarioView.as_view()),
+    path('usuarios/<str:email>/', UsuarioView.as_view())
 ]
