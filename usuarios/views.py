@@ -46,7 +46,6 @@ class UsuarioView(APIView):
                 
                 return Response({'msg':'Usuário deletado com sucesso!'}, 204)
             elif email is not None:
-                print("busca por id")
                 usuario = Usuario.objects.filter(email=email).first()
                 usuario.delete()
 
