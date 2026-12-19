@@ -1,54 +1,53 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from .models import Usuario
-from datetime import datetime
-from django.forms.models import model_to_dict
+from .serializers import UsuarioSerializer
 
 class UsuarioView(APIView):
     def post(self, request):
         try:
-            usuario = Usuario.objects.create(
-                **request.data,
-                criado_em = datetime.now(),
-                atualizado_em = datetime.now()
-            )
-
-            return Response(model_to_dict(usuario), 201)
+            serializer = UsuarioSerializer(data=request.data)
+            if serializer.is_valid():
+                serializer.save()
+                return Response(serializer.data, 201)
+            else:
+                return Response(serializer.errors, 400)
         except:
-            return Response({'msg': 'A requisição falhou'}, 401)
+            return Response({'msg': 'A criação falhou'}, 401)
 
     def get(self, request, email=None):
-        if email is not None:
+        if email:
             try:
                 usuario = Usuario.objects.get(email=email)
-                return Response(model_to_dict(usuario))
-            except:
+            except Usuario.DoesNotExist:
                 return Response({'msg': 'Usuário não encontrado'}, 404)
 
+
+            serializer = UsuarioSerializer(usuario)
+            return Response(serializer.data)
+
         usuarios = Usuario.objects.all()
-        usuario_dict = []
+        serializer = UsuarioSerializer(usuarios, many=True)
 
-        for usuario in usuarios:
-            usuario_dict.append(model_to_dict(usuario))
-
-        return Response(usuario_dict)
+        return Response(serializer.data)
 
     def patch(self, request, id=None):
         try:
             usuario = Usuario.objects.get(id=id)
-            items = request.data.items()
+
+            serializer = UsuarioSerializer(
+                usuario,
+                data=request.data,
+                partial=True
+            )
             
-            for campo, valor in items:
-                setattr(usuario, campo, valor)
-
-            print('até aqui')
-            setattr(usuario, 'atualizado_em', datetime.now())
-
-            usuario.save()
-
-            return Response({'msg': 'Usuário atualizado com sucesso!'}, 200)
+            if serializer.is_valid():
+                serializer.save()
+                return Response({'msg': 'Usuário atualizado com sucesso!'}, 200)
+            return Response(serializer.errors, 401)
         except Usuario.DoesNotExist:
-            return Response({'msg': 'Usuário não encontrado!'})
+            return Response({'msg':'Usuário não encontrado'}, 404)
+            
     
 
     def delete(self, request, email=None, id=None):
