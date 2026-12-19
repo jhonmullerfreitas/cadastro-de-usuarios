@@ -6,7 +6,6 @@ from django.forms.models import model_to_dict
 
 class UsuarioView(APIView):
     def post(self, request):
-
         try:
             usuario = Usuario.objects.create(
                 **request.data,
@@ -19,7 +18,6 @@ class UsuarioView(APIView):
             return Response({'msg': 'A requisição falhou'}, 401)
 
     def get(self, request, email=None):
-
         if email is not None:
             try:
                 usuario = Usuario.objects.get(email=email)
@@ -35,11 +33,26 @@ class UsuarioView(APIView):
 
         return Response(usuario_dict)
 
+    def patch(self, request, id=None):
+        try:
+            usuario = Usuario.objects.get(id=id)
+            items = request.data.items()
+            
+            for campo, valor in items:
+                setattr(usuario, campo, valor)
+
+            print('até aqui')
+            setattr(usuario, 'atualizado_em', datetime.now())
+
+            usuario.save()
+
+            return Response({'msg': 'Usuário atualizado com sucesso!'}, 200)
+        except Usuario.DoesNotExist:
+            return Response({'msg': 'Usuário não encontrado!'})
     
 
     def delete(self, request, email=None, id=None):
         try:
-            print(email, id)
             if id is not None:
                 usuario = Usuario.objects.filter(id=id).first()
                 usuario.delete()
